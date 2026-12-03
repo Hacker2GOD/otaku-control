@@ -4,55 +4,111 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; media-src https:; connect-src https://*.supabase.co wss://*.supabase.co; object-src 'none'; frame-src 'none'; base-uri 'none'">
 <title>OTAKU CONTROL</title>
 <style>
-:root{--bg:#0b0714;--card:#150e26;--card2:#1c1233;--purple:#8b3dff;--magenta:#ff3dcb;--text:#f2eeff;--muted:#9a8fbf;--ok:#6bffb0;--bad:#ff6b8a;--line:#2a1f47}
+:root{--bg:#07040f;--panel:#12091f;--panel2:#1a0e2d;--line:#3a1d62;--text:#f7f2ff;--muted:#b7a8d6;--pink:#ff3dcb;--violet:#8b3dff;--blue:#3d8bff;--orange:#ff8a3d;--green:#35e58b;--red:#ff4f6d;--grad:linear-gradient(135deg,#3d8bff,#8b3dff,#ff3dcb,#ff8a3d)}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(900px 500px at 10% -10%,#2a1260 0,transparent 60%),radial-gradient(700px 500px at 100% 100%,#4a1a5e 0,transparent 55%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
-h1,h2,h3{margin:0}
-.logo{font-weight:900;font-style:italic;font-size:24px;letter-spacing:.5px}
-.logo b{background:linear-gradient(90deg,var(--purple),var(--magenta));-webkit-background-clip:text;background-clip:text;color:transparent}
-.center{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
-.box{width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:0 0 40px #8b3dff22}
-.box h2{margin:14px 0 6px;font-size:19px}
-.muted{color:var(--muted);font-size:13.5px;line-height:1.45}
-input,select,textarea{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:12px;color:var(--text);padding:12px 14px;font-size:15px;margin-top:10px}
-input:focus,select:focus{outline:2px solid #8b3dff88}
-button{border:0;border-radius:12px;padding:11px 16px;font-size:14.5px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--purple),var(--magenta));cursor:pointer}
-button.ghost{background:var(--card2);border:1px solid var(--line);color:var(--text)}
-button.bad{background:#7a1b34}
-button.small{padding:7px 11px;font-size:12.5px;border-radius:10px}
+html,body{margin:0;height:100%}
+body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(900px 500px at 15% -10%,#2a1260aa,transparent),radial-gradient(800px 500px at 100% 100%,#6a1b6baa,transparent),var(--bg);color:var(--text);font-size:14px}
+button,input,select,textarea{font:inherit}
+.muted{color:var(--muted)}
+.err{color:#ff8aa0;min-height:18px;font-size:13px}
+.ok{color:var(--green)}
+/* connexion */
+.center{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px}
+.box{width:100%;max-width:400px;background:linear-gradient(180deg,#1a0e2dee,#12091fee);border:1px solid var(--line);border-radius:28px;padding:26px;box-shadow:0 20px 60px #0009,0 0 40px #8b3dff22}
+.box h2{margin:10px 0 6px}
+.box input{width:100%;margin:8px 0}
+.logo{font-weight:900;font-style:italic;font-size:22px;letter-spacing:.5px}
+.logo b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.qr{display:block;margin:12px auto;background:#fff;border-radius:16px;padding:8px;width:190px}
+input,select,textarea{background:#0d0618;border:1px solid var(--line);color:var(--text);border-radius:16px;padding:11px 14px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--pink);box-shadow:0 0 0 3px #ff3dcb22}
+textarea{width:100%;min-height:90px;resize:vertical}
+.btn,button{border:1px solid var(--line);background:#1a0e2d;color:var(--text);padding:10px 15px;border-radius:999px;cursor:pointer;font-weight:600}
+.btn:hover,button:hover{border-color:var(--pink)}
 button:disabled{opacity:.5;cursor:default}
-.full{width:100%;margin-top:14px}
-.err{color:var(--bad);font-size:13.5px;margin-top:10px;min-height:18px}
-.ok{color:var(--ok);font-size:13.5px;margin-top:10px}
-header{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);background:#0b0714cc;backdrop-filter:blur(8px);position:sticky;top:0;z-index:5;flex-wrap:wrap}
-header .sp{flex:1}
-.badge{background:var(--purple);border-radius:10px;padding:3px 10px;font-size:12px;font-weight:700}
-nav{display:flex;gap:8px;padding:12px 18px;flex-wrap:wrap}
-nav button{background:var(--card);border:1px solid var(--line)}
-nav button.on{background:linear-gradient(135deg,var(--purple),var(--magenta));border-color:transparent}
-main{padding:6px 18px 40px;max-width:1100px;margin:0 auto}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
-.stat .n{font-size:28px;font-weight:800}
-.stat .l{color:var(--muted);font-size:12.5px;margin-top:2px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.row.sp{justify-content:space-between}
-.tag{display:inline-block;border-radius:8px;padding:2px 9px;font-size:12px;font-weight:700;background:var(--card2);border:1px solid var(--line)}
-.tag.open{color:#ffd36b}.tag.resolved,.tag.active{color:var(--ok)}.tag.dismissed{color:var(--muted)}.tag.suspended{color:#ffb86b}.tag.banned{color:var(--bad)}.tag.reviewing{color:#6bb8ff}
-.quote{background:var(--card2);border-left:3px solid var(--purple);border-radius:8px;padding:10px 12px;margin:10px 0;white-space:pre-wrap;word-break:break-word}
-table{width:100%;border-collapse:collapse;font-size:13.5px}
-th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-th{color:var(--muted);font-weight:600;font-size:12px}
-.tablewrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 10px}
-img.qr{width:200px;height:200px;background:#fff;border-radius:12px;padding:8px;display:block;margin:12px auto}
-code{background:var(--card2);padding:2px 6px;border-radius:6px;word-break:break-all}
+.primary,button.full{background:var(--grad);border:0;color:#fff;box-shadow:0 8px 24px #ff3dcb33}
+.full{width:100%}
+.ghost{background:transparent}
+.bad{background:#3a0f1f;border-color:#7a1f3a;color:#ffb3c2}
+.bad:hover{border-color:var(--red)}
+.small{padding:6px 12px;font-size:12.5px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sp{justify-content:space-between}
+/* mise en page */
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+aside{background:linear-gradient(180deg,#10071bf2,#0a0512f2);border-right:1px solid var(--line);padding:18px 14px;position:sticky;top:0;height:100vh;overflow:auto}
+aside .logo{padding:6px 10px 14px}
+.me{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:10px;margin-bottom:14px}
+.av{width:42px;height:42px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;flex:none}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav button{display:flex;gap:10px;align-items:center;text-align:left;border:0;background:transparent;color:var(--muted);padding:11px 12px;border-radius:18px;font-weight:600}
+.nav button .ic{width:22px;text-align:center}
+.nav button:hover{background:#1a0e2d;color:var(--text)}
+.nav button.on{background:linear-gradient(135deg,#8b3dff55,#ff3dcb33);color:#fff;box-shadow:inset 0 0 0 1px #ff3dcb55}
+.nav .cnt{margin-left:auto;background:var(--red);color:#fff;border-radius:999px;padding:1px 8px;font-size:11px}
+main{padding:22px 24px 60px;max-width:1500px;width:100%}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.top h1{margin:0;font-size:24px}
+.pill{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 14px;color:var(--muted);font-size:12.5px}
+.card{background:linear-gradient(180deg,#160a26ee,#11081dee);border:1px solid var(--line);border-radius:26px;padding:18px;box-shadow:0 10px 30px #0006}
+.card h2{margin:0 0 12px;font-size:16px}
+.grid{display:grid;gap:14px}
+.stats{grid-template-columns:repeat(4,1fr);margin-bottom:14px}
+.stat .symbol{font-size:22px}
+.stat .num{font-size:30px;font-weight:900;margin:6px 0 2px}
+.trend{color:var(--green);font-size:12.5px;margin-top:4px}
+.middle{grid-template-columns:1.6fr 1fr 1fr;margin-bottom:14px}
+.lower{grid-template-columns:1.3fr 1fr;margin-bottom:14px}
+.three{grid-template-columns:repeat(3,1fr)}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.tabs button{padding:6px 14px;font-size:12.5px}
+.tabs button.active{background:var(--grad);border:0;color:#fff}
+.chart svg{width:100%;height:190px}
+.days{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-top:4px}
+.rowline{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #ffffff10}
+.big{font-size:34px;font-weight:900}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;background:#2a1650;color:#e5d6ff;font-size:11.5px;font-weight:700}
+.tag.active,.tag.resolved{background:#0f3a26;color:#7dffb7}
+.tag.suspended,.tag.reviewing,.tag.open{background:#4a3410;color:#ffd48a}
+.tag.banned,.tag.dismissed{background:#4a1020;color:#ff9db0}
+.tablewrap{overflow:auto;border-radius:18px;border:1px solid #ffffff10}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #ffffff10;white-space:nowrap}
+th{color:var(--muted);font-size:12px;font-weight:700;background:#0d0618}
+.modgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mod{display:flex;flex-direction:column;gap:4px;align-items:center;padding:14px 8px;border-radius:22px;background:#1a0e2d}
+.mod b{font-size:22px}
+.search{width:100%;margin-bottom:10px}
+/* contenus */
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.pc{background:var(--panel);border:1px solid var(--line);border-radius:26px;overflow:hidden;cursor:pointer;transition:.15s}
+.pc:hover{border-color:var(--pink);transform:translateY(-2px)}
+.thumb{position:relative;aspect-ratio:4/5;background:linear-gradient(135deg,#1b1038,#3a1b6b,#5a1f5e);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb .play{position:absolute;width:54px;height:54px;border-radius:50%;background:#000a;display:flex;align-items:center;justify-content:center;font-size:24px}
+.thumb .badge{position:absolute;top:10px;left:10px;background:#000b;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:700}
+.thumb .txt{padding:16px;font-size:14px;line-height:1.4;overflow:hidden;max-height:100%;white-space:pre-wrap;word-break:break-word}
+.pc .meta{padding:10px 12px 12px}
+.pc .who{font-weight:700}
+.sm{font-size:12px;color:var(--muted)}
+.ov{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:14px;z-index:50;overflow:auto}
+.modal{background:linear-gradient(180deg,#1a0e2d,#11081d);border:1px solid var(--line);border-radius:30px;padding:20px;width:100%;max-width:760px;max-height:94vh;overflow:auto;box-shadow:0 30px 80px #000c}
+.modal video,.modal img.big{width:100%;max-height:60vh;border-radius:20px;background:#000;object-fit:contain}
+.quote{background:#0d0618;border:1px solid #ffffff12;border-radius:18px;padding:12px;margin:10px 0;white-space:pre-wrap;word-break:break-word}
+.stbg{display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;font-weight:800;font-size:18px;width:100%;height:100%}
+#toast{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:80}
+.t{background:#1a0e2d;border:1px solid var(--pink);border-radius:18px;padding:11px 16px;box-shadow:0 10px 30px #000a;max-width:340px}
+.t.bad{border-color:var(--red)}
+@media(max-width:1100px){.stats{grid-template-columns:repeat(2,1fr)}.middle,.lower,.three{grid-template-columns:1fr}}
+@media(max-width:760px){.app{grid-template-columns:1fr}aside{position:static;height:auto}.nav{flex-direction:row;flex-wrap:wrap}main{padding:14px}}
 </style>
 </head>
 <body>
 <div id="root"></div>
+<div id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.min.js"></script>
 <script>
 'use strict';
@@ -60,44 +116,86 @@ const SUPABASE_URL = 'https://rgisxyzexavvljoyoyxc.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_qHj9oh6IHy2M7G6ilPI-kQ_RrG4Sbc_'; // clé PUBLIQUE : jamais de clé secrète ici
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const root = document.getElementById('root');
-const state = { factorId: null, role: null, tab: 'dash' };
+const S = { role: null, username: '', page: 'dashboard', factorId: null, reportFilter: 'open', content: { kind: 'all', q: '', user: null }, openReports: 0 };
 
-// ---------- petits outils (jamais d'innerHTML avec des données d'utilisateurs) ----------
+// ---------- outils (jamais d'innerHTML avec des données venant d'utilisateurs) ----------
 function h(tag, props, ...kids) {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(props || {})) {
     if (v === false || v == null) continue;
     if (k === 'class') e.className = v;
+    else if (k === 'style') e.setAttribute('style', v);
     else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
     else e.setAttribute(k, v);
   }
-  for (const c of kids.flat()) {
+  for (const c of kids.flat(Infinity)) {
     if (c === null || c === undefined || c === false) continue;
     e.append(c instanceof Node ? c : document.createTextNode(String(c)));
   }
   return e;
 }
 function mount(...nodes) { root.replaceChildren(...nodes); }
-function logo() { return h('div', { class: 'logo' }, 'OTAKU ', h('b', {}, 'CONTROL')); }
 function fmt(d) { return d ? new Date(d).toLocaleString('fr-FR') : ''; }
+function ago(d) {
+  const s = Math.max(0, (Date.now() - new Date(d).getTime()) / 1000);
+  if (s < 60) return 'à l\'instant';
+  if (s < 3600) return Math.floor(s / 60) + ' min';
+  if (s < 86400) return Math.floor(s / 3600) + ' h';
+  return Math.floor(s / 86400) + ' j';
+}
+function safeUrl(u) { try { const x = new URL(u); return x.protocol === 'https:' ? x.href : null; } catch (_) { return null; } }
 async function rpc(name, args) {
   const { data, error } = await sb.rpc(name, args || {});
   if (error) throw new Error(error.message || error.code || 'Erreur');
   return data;
 }
+function toast(msg, bad) {
+  const t = h('div', { class: 't' + (bad ? ' bad' : '') }, msg);
+  document.getElementById('toast').append(t);
+  setTimeout(() => t.remove(), 4200);
+}
+const isOwner = () => S.role === 'owner';
+const isAdmin = () => S.role === 'owner' || S.role === 'super_admin';
 const REASONS = { spam: 'Spam', harassment: 'Harcèlement', hate: 'Haine ou discrimination', nudity: 'Nudité', violence: 'Violence', illegal: 'Contenu illégal', other: 'Autre' };
 const STATUS_FR = { open: 'ouvert', reviewing: 'en cours', resolved: 'résolu', dismissed: 'sans suite', active: 'actif', suspended: 'suspendu', banned: 'banni' };
+const ROLE_FR = { user: 'Utilisateur', moderator: 'Modérateur', super_admin: 'Admin', owner: 'Owner' };
 function tag(s) { return h('span', { class: 'tag ' + s }, STATUS_FR[s] || s); }
 
-// ---------- déconnexion automatique après 15 minutes sans action ----------
+// ---------- fenêtres ----------
+let overlay = null;
+function closeModal() { if (overlay) { overlay.remove(); overlay = null; } }
+function openModal(...nodes) {
+  closeModal();
+  overlay = h('div', { class: 'ov', onclick: (e) => { if (e.target === overlay) closeModal(); } }, h('div', { class: 'modal' }, nodes));
+  document.body.append(overlay);
+  return overlay;
+}
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+// Demande une confirmation (et un motif si "input" est vrai). Renvoie le motif, ou null si annulé.
+function ask(title, text, opts) {
+  opts = opts || {};
+  return new Promise((resolve) => {
+    const box = opts.input ? h('textarea', { placeholder: opts.placeholder || 'Motif (facultatif)' }) : null;
+    const done = (v) => { closeModal(); resolve(v); };
+    openModal(h('h2', { style: 'margin-top:0' }, title), h('p', { class: 'muted' }, text || ''), box,
+      h('div', { class: 'row', style: 'margin-top:14px;justify-content:flex-end' },
+        h('button', { class: 'ghost', onclick: () => done(null) }, 'Annuler'),
+        h('button', { class: opts.danger ? 'bad' : 'primary', onclick: () => done(box ? box.value.trim() : '') }, opts.ok || 'Confirmer')));
+    if (box) box.focus();
+  });
+}
+
+// ---------- déconnexion automatique ----------
 let idleTimer = null;
+function idleMs() { return (parseInt(localStorage.getItem('oc_idle') || '15', 10) || 15) * 60 * 1000; }
 function resetIdle() {
   clearTimeout(idleTimer);
-  idleTimer = setTimeout(async () => { await sb.auth.signOut(); location.reload(); }, 15 * 60 * 1000);
+  idleTimer = setTimeout(async () => { await sb.auth.signOut(); location.reload(); }, idleMs());
 }
 ['click', 'keydown', 'mousemove', 'touchstart'].forEach(ev => window.addEventListener(ev, resetIdle, { passive: true }));
 
 // ---------- connexion ----------
+function logo() { return h('div', { class: 'logo' }, 'OTAKU ', h('b', {}, 'CONTROL')); }
 function loginView(msg) {
   const email = h('input', { type: 'email', placeholder: 'Adresse e-mail', autocomplete: 'username' });
   const pass = h('input', { type: 'password', placeholder: 'Mot de passe', autocomplete: 'current-password' });
@@ -113,13 +211,10 @@ function loginView(msg) {
   }
   btn.addEventListener('click', go);
   pass.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
-  mount(h('div', { class: 'center' }, h('div', { class: 'box' },
-    logo(), h('h2', {}, 'Accès réservé'),
+  mount(h('div', { class: 'center' }, h('div', { class: 'box' }, logo(), h('h2', {}, 'Accès réservé'),
     h('div', { class: 'muted' }, 'Console de l\'équipe OTAKU CHAT. Compte autorisé et double authentification obligatoires.'),
     email, h('div', { class: 'row' }, h('div', { style: 'flex:1' }, pass), show), err, btn)));
 }
-
-// ---------- double authentification (TOTP) ----------
 async function afterLogin() {
   try {
     const { data: aal } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
@@ -127,21 +222,19 @@ async function afterLogin() {
     const { data: fs, error } = await sb.auth.mfa.listFactors();
     if (error) throw error;
     const verified = (fs.totp || []).find(f => f.status === 'verified');
-    if (verified) { state.factorId = verified.id; return mfaVerifyView(); }
+    if (verified) { S.factorId = verified.id; return mfaVerifyView(); }
     for (const f of (fs.all || []).filter(f => f.status === 'unverified')) await sb.auth.mfa.unenroll({ factorId: f.id });
     const { data, error: e2 } = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'OTAKU CONTROL ' + Date.now() });
     if (e2) throw e2;
-    state.factorId = data.id;
+    S.factorId = data.id;
     mfaEnrollView(data.totp.qr_code, data.totp.secret);
-  } catch (e) {
-    loginView('Erreur : ' + (e.message || e));
-  }
+  } catch (e) { loginView('Erreur : ' + (e.message || e)); }
 }
 async function verifyCode(code, errBox) {
   errBox.textContent = '';
-  const { data: ch, error: e1 } = await sb.auth.mfa.challenge({ factorId: state.factorId });
+  const { data: ch, error: e1 } = await sb.auth.mfa.challenge({ factorId: S.factorId });
   if (e1) { errBox.textContent = e1.message; return; }
-  const { error: e2 } = await sb.auth.mfa.verify({ factorId: state.factorId, challengeId: ch.id, code: code.replace(/\s/g, '') });
+  const { error: e2 } = await sb.auth.mfa.verify({ factorId: S.factorId, challengeId: ch.id, code: code.replace(/\s/g, '') });
   if (e2) { errBox.textContent = 'Code incorrect ou expiré.'; return; }
   enterApp();
 }
@@ -155,7 +248,7 @@ function codeBox(onSubmit) {
 function mfaVerifyView() {
   mount(h('div', { class: 'center' }, h('div', { class: 'box' }, logo(), h('h2', {}, 'Double authentification'),
     h('div', { class: 'muted' }, 'Entre le code affiché par ton application d\'authentification.'), ...codeBox(verifyCode),
-    h('button', { class: 'ghost full', onclick: async () => { await sb.auth.signOut(); loginView(); } }, 'Annuler'))));
+    h('button', { class: 'ghost full', style: 'margin-top:8px', onclick: async () => { await sb.auth.signOut(); loginView(); } }, 'Annuler'))));
 }
 function mfaEnrollView(qr, secret) {
   mount(h('div', { class: 'center' }, h('div', { class: 'box' }, logo(), h('h2', {}, 'Active la double authentification'),
@@ -165,150 +258,380 @@ function mfaEnrollView(qr, secret) {
 }
 
 // ---------- application ----------
-let stats = null;
 async function enterApp() {
   resetIdle();
+  let st;
+  try { st = await rpc('admin_stats'); } catch (e) { await sb.auth.signOut(); return loginView('Accès refusé : ce compte n\'est pas autorisé.'); }
+  S.role = st.my_role; S.openReports = st.reports_open || 0;
   try {
-    stats = await rpc('admin_stats');
-  } catch (e) {
-    await sb.auth.signOut();
-    return loginView('Accès refusé : ce compte n\'est pas autorisé.');
-  }
-  state.role = stats.my_role;
+    const { data: u } = await sb.auth.getUser();
+    const { data: p } = await sb.from('profiles').select('username, display_name').eq('id', u.user.id).single();
+    S.username = p ? p.username : '';
+  } catch (_) {}
   shell();
 }
+const NAV = [
+  ['dashboard', '⌂', 'Tableau de bord', 'staff'], ['users', '♟', 'Utilisateurs', 'staff'], ['moderation', '◉', 'Signalements', 'staff'],
+  ['content', '▣', 'Publications', 'admin'], ['videos', '▷', 'Vidéos', 'admin'], ['statuses', '◔', 'Statuts', 'admin'],
+  ['announce', '✉', 'Annonces', 'owner'], ['security', '⬡', 'Sécurité', 'staff'], ['settings', '⚙', 'Paramètres', 'staff'],
+  ['journal', '▤', 'Journal d\'activités', 'admin'],
+];
+const PAGES = { dashboard: pageDashboard, users: pageUsers, moderation: pageModeration, content: (el) => pageContent(el, null),
+  videos: (el) => pageContent(el, 'video'), statuses: pageStatuses, announce: pageAnnounce, security: pageSecurity, settings: pageSettings, journal: pageJournal };
+const TITLES = { dashboard: 'Tableau de bord', users: 'Utilisateurs', moderation: 'Signalements & modération', content: 'Toutes les publications', videos: 'Toutes les vidéos', statuses: 'Statuts en cours', announce: 'Annonces', security: 'Sécurité', settings: 'Paramètres', journal: 'Journal d\'activités' };
+let refreshTimer = null;
+function allowed(level) { return level === 'staff' || (level === 'admin' && isAdmin()) || (level === 'owner' && isOwner()); }
+function go(page) {
+  if (page === 'content' && S.content.kind === 'video') S.content.kind = 'all';
+  S.page = page; shell();
+}
 function shell() {
-  const tabs = [['dash', 'Tableau de bord'], ['reports', 'Signalements'], ['users', 'Utilisateurs']];
-  if (state.role === 'owner' || state.role === 'super_admin') tabs.push(['audit', 'Journal']);
-  const content = h('main', {});
-  const nav = h('nav', {});
-  function select(t) {
-    state.tab = t;
-    nav.replaceChildren(...tabs.map(([k, l]) => h('button', { class: k === t ? 'on' : '', onclick: () => select(k) }, l)));
-    ({ dash: renderDash, reports: renderReports, users: renderUsers, audit: renderAudit })[t](content);
-  }
-  mount(h('header', {}, logo(), h('span', { class: 'badge' }, String(state.role || '').toUpperCase()), h('div', { class: 'sp' }),
-    h('button', { class: 'ghost small', onclick: async () => { await sb.auth.signOut(); location.reload(); } }, 'Déconnexion')), nav, content);
-  select(state.tab);
+  clearInterval(refreshTimer);
+  const content = h('div', {});
+  const nav = h('div', { class: 'nav' }, NAV.filter(n => allowed(n[3])).map(([k, ic, label]) =>
+    h('button', { class: k === S.page ? 'on' : '', onclick: () => go(k) }, h('span', { class: 'ic' }, ic), label,
+      k === 'moderation' && S.openReports ? h('span', { class: 'cnt' }, String(S.openReports)) : null)));
+  const side = h('aside', {}, logo(),
+    h('div', { class: 'me' }, h('div', { class: 'av' }, (S.username || '?').slice(0, 1).toUpperCase()),
+      h('div', {}, h('div', { style: 'font-weight:800' }, '@' + (S.username || '…')), h('div', { class: 'sm' }, ROLE_FR[S.role] || S.role))),
+    nav,
+    h('div', { style: 'margin-top:18px' }, h('button', { class: 'ghost full small', onclick: async () => { await sb.auth.signOut(); location.reload(); } }, 'Déconnexion')));
+  const top = h('div', { class: 'top' }, h('h1', {}, TITLES[S.page] || ''),
+    h('div', { class: 'row' }, h('span', { class: 'pill' }, '🛡 Accès ' + (ROLE_FR[S.role] || '') + ' · protégé'),
+      h('button', { class: 'small', onclick: () => PAGES[S.page](content) }, '↻ Actualiser')));
+  mount(h('div', { class: 'app' }, side, h('main', {}, top, content)));
+  PAGES[S.page](content);
+  if (S.page === 'dashboard' && localStorage.getItem('oc_auto') !== '0') refreshTimer = setInterval(() => PAGES.dashboard(content), 60000);
 }
 function loading(el) { el.replaceChildren(h('div', { class: 'muted', style: 'padding:20px' }, 'Chargement…')); }
 function failure(el, e) { el.replaceChildren(h('div', { class: 'err', style: 'padding:20px' }, 'Erreur : ' + (e.message || e))); }
 
-async function renderDash(el) {
+// ---------- tableau de bord ----------
+function svgChart(values) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const max = Math.max(1, ...values), W = 600, H = 180, n = values.length;
+  const pts = values.map((v, i) => [(i * W) / Math.max(1, n - 1), H - 12 - (v / max) * (H - 36)]);
+  const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('preserveAspectRatio', 'none');
+  const defs = document.createElementNS(NS, 'defs'); const g = document.createElementNS(NS, 'linearGradient');
+  g.setAttribute('id', 'cg'); g.setAttribute('x1', '0'); g.setAttribute('x2', '0'); g.setAttribute('y1', '0'); g.setAttribute('y2', '1');
+  for (const [o, c, op] of [['0', '#b43dff', '.5'], ['1', '#b43dff', '0']]) { const s = document.createElementNS(NS, 'stop'); s.setAttribute('offset', o); s.setAttribute('stop-color', c); s.setAttribute('stop-opacity', op); g.append(s); }
+  defs.append(g); svg.append(defs);
+  const area = document.createElementNS(NS, 'path');
+  area.setAttribute('d', 'M' + pts.map(p => p.join(' ')).join(' L') + ` L${W} ${H} L0 ${H}Z`); area.setAttribute('fill', 'url(#cg)');
+  const line = document.createElementNS(NS, 'polyline');
+  line.setAttribute('points', pts.map(p => p.join(',')).join(' ')); line.setAttribute('fill', 'none'); line.setAttribute('stroke', '#c65aff'); line.setAttribute('stroke-width', '4');
+  svg.append(area, line);
+  return svg;
+}
+async function pageDashboard(el) {
   loading(el);
   try {
-    const s = await rpc('admin_stats'); stats = s;
-    const box = (n, l) => h('div', { class: 'stat' }, h('div', { class: 'n' }, n), h('div', { class: 'l' }, l));
-    el.replaceChildren(h('h2', { style: 'margin:8px 0 12px' }, 'Tableau de bord'), h('div', { class: 'grid' },
-      box(s.users, 'Utilisateurs'), box(s.new_users_7d, 'Nouveaux (7 jours)'), box(s.active, 'Actifs'),
-      box(s.suspended, 'Suspendus'), box(s.banned, 'Bannis'), box(s.posts, 'Publications'),
-      box(s.comments, 'Commentaires'), box(s.conversations, 'Discussions'), box(s.messages, 'Messages (total)'),
-      box(s.reports_open, 'Signalements à traiter')),
-      h('p', { class: 'muted' }, 'Les messages privés ne sont pas lisibles ici : seuls les messages signalés apparaissent, sous forme de copie.'));
+    const [s, act] = await Promise.all([rpc('admin_stats'), rpc('admin_activity', { days: 14 })]);
+    S.openReports = s.reports_open || 0;
+    const stat = (sym, n, label, sub) => h('div', { class: 'card stat' }, h('div', { class: 'symbol' }, sym), h('div', { class: 'num' }, String(n)), h('div', { class: 'muted' }, label), sub ? h('div', { class: 'trend' }, sub) : null);
+    let metric = 'new_users';
+    const chartBox = h('div', { class: 'chart' });
+    const days = h('div', { class: 'days' });
+    function draw() {
+      const vals = act.map(r => Number(r[metric]) || 0);
+      chartBox.replaceChildren(svgChart(vals));
+      days.replaceChildren(...act.filter((_, i) => i % 3 === 0).map(r => h('span', {}, new Date(r.day).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }))));
+    }
+    const tabBtn = (k, label) => { const b = h('button', { class: k === metric ? 'active' : '', onclick: () => { metric = k; tabs.querySelectorAll('button').forEach(x => x.classList.remove('active')); b.classList.add('active'); draw(); } }, label); return b; };
+    const tabs = h('div', { class: 'tabs' }, tabBtn('new_users', 'Inscriptions'), tabBtn('posts', 'Publications'), tabBtn('videos', 'Vidéos'), tabBtn('reports', 'Signalements'));
+    let recentUsers = [];
+    try { recentUsers = await rpc('admin_users', { q: '', lim: 6 }); } catch (_) {}
+    let vids = [], audit = [];
+    if (isAdmin()) {
+      try { vids = await rpc('admin_content', { kind: 'video', q: '', lim: 4, skip_n: 0 }); } catch (_) {}
+      try { audit = await rpc('admin_audit', { lim: 6 }); } catch (_) {}
+    }
+    el.replaceChildren(
+      h('div', { class: 'grid stats' }, stat('👥', s.users, 'Utilisateurs', '+' + s.new_users_7d + ' cette semaine'), stat('🎞️', s.posts, 'Publications', s.comments + ' commentaires'),
+        stat('💬', s.messages, 'Messages', s.conversations + ' discussions'), stat('⚠️', s.reports_open, 'Signalements à traiter', s.reports_open ? 'à examiner' : 'tout est calme')),
+      h('div', { class: 'grid middle' },
+        h('div', { class: 'card' }, h('h2', {}, '♧ Activité (14 jours)'), tabs, chartBox, days),
+        h('div', { class: 'card' }, h('h2', {}, '🟢 Comptes'), h('div', { class: 'big' }, String(s.active)), h('div', { class: 'muted' }, 'comptes actifs'),
+          h('div', { class: 'rowline' }, h('span', {}, 'Suspendus'), h('b', {}, String(s.suspended))), h('div', { class: 'rowline' }, h('span', {}, 'Bannis'), h('b', {}, String(s.banned))),
+          h('button', { class: 'primary full', style: 'margin-top:12px', onclick: () => go('users') }, 'Voir les utilisateurs →')),
+        h('div', { class: 'card' }, h('h2', {}, '⚠ Signalements ', h('span', { class: 'tag' }, String(s.reports_open))),
+          h('div', { class: 'muted' }, 'À examiner : contenus, comportements, spam.'),
+          h('button', { class: 'primary full', style: 'margin-top:14px', onclick: () => go('moderation') }, 'Examiner →'))),
+      h('div', { class: 'grid lower' },
+        h('div', { class: 'card' }, h('h2', {}, '♟ Derniers inscrits'),
+          h('div', { class: 'tablewrap' }, h('table', {}, h('thead', {}, h('tr', {}, ['Utilisateur', 'Rôle', 'Statut', 'Inscrit'].map(t => h('th', {}, t)))),
+            h('tbody', {}, recentUsers.map(u => h('tr', {}, h('td', {}, '@' + u.username), h('td', {}, ROLE_FR[u.role] || u.role), h('td', {}, tag(u.status)), h('td', {}, ago(u.created_at))))))),
+          h('button', { class: 'primary full', style: 'margin-top:12px', onclick: () => go('users') }, 'Gérer les utilisateurs →')),
+        h('div', { class: 'card' }, h('h2', {}, '🛡 Modération rapide'),
+          h('div', { class: 'modgrid' },
+            ...[['▷', 'Vidéos', 'videos', 'admin'], ['▣', 'Publications', 'content', 'admin'], ['◔', 'Statuts', 'statuses', 'admin'], ['◉', 'Signalements', 'moderation', 'staff'], ['♟', 'Utilisateurs', 'users', 'staff'], ['▤', 'Journal', 'journal', 'admin']]
+              .filter(m => allowed(m[3])).map(m => h('button', { class: 'mod', onclick: () => go(m[2]) }, h('b', {}, m[0]), m[1]))))),
+      isAdmin() ? h('div', { class: 'grid three' },
+        h('div', { class: 'card' }, h('h2', {}, '▷ Dernières vidéos'),
+          vids.length ? h('div', { class: 'cgrid', style: 'grid-template-columns:repeat(2,1fr)' }, vids.map(v => postCard(v, null))) : h('div', { class: 'muted' }, 'Aucune vidéo pour le moment.'),
+          h('button', { class: 'full', style: 'margin-top:12px', onclick: () => go('videos') }, 'Voir toutes les vidéos →')),
+        h('div', { class: 'card' }, h('h2', {}, '▤ Activité de l\'équipe'),
+          audit.length ? audit.map(a => h('div', { class: 'rowline' }, h('span', {}, '@' + (a.actor_username || '?') + ' · ' + a.action), h('span', { class: 'sm' }, ago(a.at)))) : h('div', { class: 'muted' }, 'Rien pour le moment.')),
+        h('div', { class: 'card' }, h('h2', {}, '🔐 Sécurité'),
+          h('div', { class: 'rowline' }, h('span', {}, 'Double authentification'), h('b', { class: 'ok' }, 'Active')),
+          h('div', { class: 'rowline' }, h('span', {}, 'Déconnexion auto'), h('b', {}, (localStorage.getItem('oc_idle') || '15') + ' min')),
+          h('div', { class: 'rowline' }, h('span', {}, 'Messages privés'), h('b', {}, 'Non lisibles')),
+          h('button', { class: 'full', style: 'margin-top:12px', onclick: () => go('security') }, 'Ouvrir la sécurité →'))) : null);
   } catch (e) { failure(el, e); }
 }
 
-async function renderReports(el) {
+// ---------- utilisateurs ----------
+async function pageUsers(el) {
+  const q = h('input', { class: 'search', placeholder: 'Chercher un pseudo, un nom' + (isAdmin() ? ' ou une adresse e-mail' : '') });
+  const list = h('div', {});
+  let deb = null;
+  q.addEventListener('input', () => { clearTimeout(deb); deb = setTimeout(load, 350); });
+  async function load() {
+    list.replaceChildren(h('div', { class: 'muted', style: 'padding:14px' }, 'Chargement…'));
+    try {
+      const rows = await rpc('admin_users', { q: q.value.trim(), lim: 50 });
+      list.replaceChildren(h('div', { class: 'tablewrap' }, h('table', {},
+        h('thead', {}, h('tr', {}, ['Utilisateur', 'Nom', 'Rôle', 'Statut', 'E-mail', 'Inscrit', 'Actions'].map(t => h('th', {}, t)))),
+        h('tbody', {}, rows.map(u => h('tr', {}, h('td', {}, '@' + u.username), h('td', {}, u.display_name || ''), h('td', {}, ROLE_FR[u.role] || u.role), h('td', {}, tag(u.status)),
+          h('td', {}, u.email || '—'), h('td', {}, fmt(u.created_at)),
+          h('td', {}, h('div', { class: 'row' },
+            isAdmin() ? h('button', { class: 'small', onclick: () => { S.content = { kind: 'all', q: '', user: { id: u.id, name: u.username } }; go('content'); } }, 'Contenus') : null,
+            u.status !== 'active' ? h('button', { class: 'small', onclick: () => setStatus(u, 'active') }, 'Réactiver') : null,
+            u.status === 'active' ? h('button', { class: 'bad small', onclick: () => setStatus(u, 'suspended') }, 'Suspendre') : null,
+            u.status !== 'banned' ? h('button', { class: 'bad small', onclick: () => setStatus(u, 'banned') }, 'Bannir') : null,
+            isOwner() ? roleSelect(u) : null,
+            isOwner() ? h('button', { class: 'small', onclick: () => premium(u, 30) }, 'Premium +30 j') : null,
+            isOwner() ? h('button', { class: 'ghost small', onclick: () => premium(u, 0) }, 'Retirer Premium') : null))))))));
+    } catch (e) { list.replaceChildren(h('div', { class: 'err', style: 'padding:14px' }, 'Erreur : ' + (e.message || e))); }
+  }
+  async function setStatus(u, status) {
+    const why = await ask('Passer @' + u.username + ' en « ' + (STATUS_FR[status] || status) + ' » ?', status === 'active' ? '' : 'Le compte ne pourra plus utiliser l\'appli.', { input: true, danger: status !== 'active', ok: 'Confirmer' });
+    if (why === null) return;
+    try { await rpc('staff_set_status', { uid: u.id, new_status: status, why }); toast('Statut mis à jour.'); load(); } catch (e) { toast('Erreur : ' + (e.message || e), true); }
+  }
+  async function premium(u, days) {
+    const ok = await ask(days ? 'Donner Premium à @' + u.username + ' ?' : 'Retirer Premium à @' + u.username + ' ?', days ? '+' + days + ' jours.' : '', { ok: 'Confirmer' });
+    if (ok === null) return;
+    try { await rpc('owner_grant_premium', { uid: u.id, days }); toast('Premium mis à jour.'); } catch (e) { toast('Erreur : ' + (e.message || e), true); }
+  }
+  function roleSelect(u) {
+    const s = h('select', { style: 'padding:6px 10px;border-radius:999px' }, ['user', 'moderator', 'super_admin', 'owner'].map(r => h('option', { value: r }, ROLE_FR[r])));
+    s.value = u.role;
+    s.addEventListener('change', async () => {
+      const ok = await ask('Changer le rôle de @' + u.username + ' ?', 'Nouveau rôle : ' + ROLE_FR[s.value], { ok: 'Changer' });
+      if (ok === null) { s.value = u.role; return; }
+      try { await rpc('owner_set_role', { uid: u.id, new_role: s.value }); u.role = s.value; toast('Rôle modifié.'); } catch (e) { toast('Erreur : ' + (e.message || e), true); s.value = u.role; }
+    });
+    return s;
+  }
+  el.replaceChildren(h('div', { class: 'card' }, q, list));
+  load();
+}
+
+// ---------- signalements ----------
+async function pageModeration(el) {
   loading(el);
-  state.rf = state.rf || 'open';
-  const filter = h('select', {}, h('option', { value: 'open' }, 'À traiter'), h('option', { value: 'resolved' }, 'Résolus'), h('option', { value: 'dismissed' }, 'Sans suite'), h('option', { value: 'all' }, 'Tous'));
-  filter.value = state.rf;
-  filter.addEventListener('change', () => { state.rf = filter.value; renderReports(el); });
+  const filter = h('select', {}, [['open', 'À traiter'], ['resolved', 'Résolus'], ['dismissed', 'Sans suite'], ['all', 'Tous']].map(([v, l]) => h('option', { value: v }, l)));
+  filter.value = S.reportFilter;
+  filter.addEventListener('change', () => { S.reportFilter = filter.value; pageModeration(el); });
   try {
-    const rows = await rpc('admin_reports', { p_status: state.rf, lim: 50 });
-    el.replaceChildren(h('div', { class: 'row sp' }, h('h2', {}, 'Signalements'), h('div', { style: 'min-width:180px' }, filter)),
-      ...(rows.length ? rows.map(r => reportCard(r, el)) : [h('p', { class: 'muted' }, 'Aucun signalement.')]));
+    const rows = await rpc('admin_reports', { p_status: S.reportFilter, lim: 50 });
+    el.replaceChildren(h('div', { class: 'row sp', style: 'margin-bottom:12px' }, h('div', { class: 'muted' }, rows.length + ' signalement(s)'), h('div', { style: 'min-width:180px' }, filter)),
+      h('div', { class: 'grid' }, rows.length ? rows.map(r => reportCard(r, el)) : [h('div', { class: 'card muted' }, 'Aucun signalement.')]));
   } catch (e) { failure(el, e); }
 }
 function reportCard(r, el) {
   const snap = r.snapshot || {};
   const kind = snap.post_id ? 'Publication' : (snap.message_id ? ({ voice: 'Message vocal', image: 'Photo', video: 'Vidéo', file: 'Fichier', contact: 'Contact' }[snap.kind] || 'Message') : 'Utilisateur');
-  async function act(fn, ok) {
-    try { await fn(); renderReports(el); } catch (e) { alert('Erreur : ' + (e.message || e)); }
-  }
+  async function act(fn) { try { await fn(); toast('Fait.'); pageModeration(el); } catch (e) { toast('Erreur : ' + (e.message || e), true); } }
   const btns = [];
-  if (r.status === 'open') btns.push(h('button', { class: 'ghost small', onclick: () => act(() => rpc('staff_resolve_report', { rid: r.id, new_status: 'reviewing', note: '' })) }, 'Prendre en charge'));
+  if (r.status === 'open') btns.push(h('button', { class: 'small', onclick: () => act(() => rpc('staff_resolve_report', { rid: r.id, new_status: 'reviewing', note: '' })) }, 'Prendre en charge'));
   if (r.status === 'open' || r.status === 'reviewing') {
-    btns.push(h('button', { class: 'small', onclick: () => { const n = prompt('Note (facultatif) :') || ''; act(() => rpc('staff_resolve_report', { rid: r.id, new_status: 'resolved', note: n })); } }, 'Résolu'));
-    btns.push(h('button', { class: 'ghost small', onclick: () => { const n = prompt('Pourquoi sans suite ? (facultatif)') || ''; act(() => rpc('staff_resolve_report', { rid: r.id, new_status: 'dismissed', note: n })); } }, 'Sans suite'));
+    btns.push(h('button', { class: 'small primary', onclick: async () => { const n = await ask('Marquer comme résolu', '', { input: true, placeholder: 'Note (facultatif)' }); if (n !== null) act(() => rpc('staff_resolve_report', { rid: r.id, new_status: 'resolved', note: n })); } }, 'Résolu'));
+    btns.push(h('button', { class: 'ghost small', onclick: async () => { const n = await ask('Classer sans suite', '', { input: true, placeholder: 'Pourquoi ? (facultatif)' }); if (n !== null) act(() => rpc('staff_resolve_report', { rid: r.id, new_status: 'dismissed', note: n })); } }, 'Sans suite'));
   }
-  if (snap.post_id) btns.push(h('button', { class: 'bad small', onclick: () => { if (!confirm('Supprimer cette publication ?')) return; const w = prompt('Motif :') || 'signalement'; act(() => rpc('staff_delete_post', { pid: snap.post_id, why: w })); } }, 'Supprimer la publication'));
-  if (r.target_id && r.target_status === 'active') btns.push(h('button', { class: 'bad small', onclick: () => { if (!confirm('Suspendre cet utilisateur ?')) return; const w = prompt('Motif :') || 'signalement'; act(() => rpc('staff_set_status', { uid: r.target_id, new_status: 'suspended', why: w })); } }, 'Suspendre l\'auteur'));
-  const content = snap.body ? h('div', { class: 'quote' }, snap.body) : null;
+  if (snap.post_id) btns.push(h('button', { class: 'bad small', onclick: async () => { const w = await ask('Supprimer cette publication ?', '', { input: true, danger: true, ok: 'Supprimer', placeholder: 'Motif' }); if (w !== null) act(() => rpc('staff_delete_post', { pid: snap.post_id, why: w || 'signalement' })); } }, 'Supprimer la publication'));
+  if (r.target_id && r.target_status === 'active') btns.push(h('button', { class: 'bad small', onclick: async () => { const w = await ask('Suspendre cet utilisateur ?', '', { input: true, danger: true, ok: 'Suspendre', placeholder: 'Motif' }); if (w !== null) act(() => rpc('staff_set_status', { uid: r.target_id, new_status: 'suspended', why: w || 'signalement' })); } }, 'Suspendre'));
+  const link = (u, label) => { const s = safeUrl(u); return s ? h('a', { href: s, target: '_blank', rel: 'noopener noreferrer', style: 'color:#ff8ae0' }, label) : null; };
   let med = null;
   if (snap.media_path) {
     med = h('button', { class: 'ghost small', onclick: async () => {
       const { data, error } = await sb.storage.from('chat-media').createSignedUrl(snap.media_path, 300);
-      if (error || !data) { alert('Impossible d\'ouvrir le média : ' + (error ? error.message : '')); return; }
+      if (error || !data) { toast('Impossible d\'ouvrir le média.', true); return; }
       window.open(data.signedUrl, '_blank', 'noopener,noreferrer');
     } }, 'Ouvrir le média signalé (lien 5 min)');
-  } else if (snap.media_url) {
-    med = h('div', { class: 'muted' }, ({ video: 'Vidéo jointe : ', file: 'Fichier joint : ', audio: 'Vocal joint : ' }[snap.media_type] || 'Média joint : '),
-      h('a', { href: snap.media_url, target: '_blank', rel: 'noopener noreferrer', style: 'color:#ff8ae0' }, 'ouvrir dans un nouvel onglet'));
-  }
-  const img = snap.image_url ? h('div', { class: 'muted' }, 'Image jointe : ', h('a', { href: snap.image_url, target: '_blank', rel: 'noopener noreferrer', style: 'color:#ff8ae0' }, 'ouvrir dans un nouvel onglet')) : null;
+  } else if (snap.media_url) med = h('div', { class: 'muted' }, 'Média joint : ', link(snap.media_url, 'ouvrir'));
   return h('div', { class: 'card' },
-    h('div', { class: 'row sp' }, h('div', { class: 'row' }, tag(r.status), h('span', { class: 'tag' }, kind), h('span', { class: 'tag' }, REASONS[r.reason] || r.reason)), h('span', { class: 'muted' }, fmt(r.created_at))),
+    h('div', { class: 'row sp' }, h('div', { class: 'row' }, tag(r.status), h('span', { class: 'tag' }, kind), h('span', { class: 'tag' }, REASONS[r.reason] || r.reason)), h('span', { class: 'sm' }, fmt(r.created_at))),
     h('div', { class: 'muted', style: 'margin-top:8px' }, 'Signalé par ', h('b', {}, '@' + (r.reporter_username || '?')), ' · Visé : ', h('b', {}, '@' + (r.target_username || '?')), ' ', r.target_status ? tag(r.target_status) : null),
     r.details ? h('div', { class: 'muted' }, 'Détails : ' + r.details) : null,
-    content, img, med, h('div', { class: 'row', style: 'margin-top:10px' }, btns));
+    snap.body ? h('div', { class: 'quote' }, snap.body) : null,
+    snap.image_url ? h('div', { class: 'muted' }, 'Image jointe : ', link(snap.image_url, 'ouvrir')) : null,
+    med, h('div', { class: 'row', style: 'margin-top:10px' }, btns));
 }
 
-async function renderUsers(el) {
-  const q = h('input', { placeholder: 'Chercher un pseudo, un nom ou une adresse e-mail (si admin)' });
-  const list = h('div', {});
-  async function load() {
-    list.replaceChildren(h('div', { class: 'muted', style: 'padding:14px' }, 'Chargement…'));
+// ---------- publications et vidéos (admins + owner) ----------
+function postThumb(p) {
+  const t = h('div', { class: 'thumb' });
+  const img = safeUrl(p.media_type === 'video' ? p.thumb_url : p.image_url);
+  if (img) t.append(h('img', { src: img, loading: 'lazy', alt: '' }));
+  else if (p.media_type !== 'video' && !p.image_url) t.append(h('div', { class: 'txt' }, p.body || '(sans texte)'));
+  if (p.media_type === 'video') t.append(h('div', { class: 'play' }, '▶'));
+  t.append(h('div', { class: 'badge' }, p.media_type === 'video' ? 'VIDÉO' : (p.image_url ? 'PHOTO' : (p.media_type ? 'FICHIER' : 'TEXTE'))));
+  return t;
+}
+function postCard(p, onChange) {
+  return h('div', { class: 'pc', onclick: () => viewPost(p, onChange) }, postThumb(p),
+    h('div', { class: 'meta' }, h('div', { class: 'who' }, '@' + p.author_username, ' ', p.author_status !== 'active' ? tag(p.author_status) : null),
+      h('div', { class: 'sm' }, '♥ ' + p.likes + ' · 💬 ' + p.comments + ' · ' + ago(p.created_at))));
+}
+function viewPost(p, onChange) {
+  const url = safeUrl(p.media_url), img = safeUrl(p.image_url), poster = safeUrl(p.thumb_url);
+  let media = null;
+  if (p.media_type === 'video' && url) media = h('video', { src: url, controls: 'controls', playsinline: 'playsinline', preload: 'metadata', poster: poster || false });
+  else if (img) media = h('img', { class: 'big', src: img, alt: '' });
+  else if (url) media = h('div', { class: 'muted' }, 'Fichier : ', h('a', { href: url, target: '_blank', rel: 'noopener noreferrer', style: 'color:#ff8ae0' }, 'ouvrir'));
+  const staffTarget = p.author_role && p.author_role !== 'user' && !isOwner();
+  async function remove(sanction) {
+    const label = sanction === 'banned' ? 'Supprimer et BANNIR l\'auteur' : (sanction === 'suspended' ? 'Supprimer et suspendre l\'auteur' : 'Supprimer cette publication');
+    const why = await ask(label + ' ?', sanction ? '@' + p.author_username + ' sera ' + (sanction === 'banned' ? 'banni' : 'suspendu') + '.' : 'Action définitive, enregistrée dans le journal.', { input: true, danger: true, ok: 'Confirmer', placeholder: 'Motif (ex. contenu choquant, spam…)' });
+    if (why === null) return;
     try {
-      const rows = await rpc('admin_users', { q: q.value.trim(), lim: 40 });
-      const isOwner = state.role === 'owner';
-      list.replaceChildren(h('div', { class: 'tablewrap' }, h('table', {},
-        h('thead', {}, h('tr', {}, ['Pseudo', 'Nom', 'Rôle', 'Statut', 'E-mail', 'Inscrit', 'Actions'].map(t => h('th', {}, t)))),
-        h('tbody', {}, rows.map(u => h('tr', {},
-          h('td', {}, '@' + u.username), h('td', {}, u.display_name || ''), h('td', {}, u.role), h('td', {}, tag(u.status)),
-          h('td', {}, u.email || '—'), h('td', {}, fmt(u.created_at)),
-          h('td', {}, h('div', { class: 'row' },
-            u.status !== 'active' ? h('button', { class: 'small', onclick: () => setStatus(u, 'active') }, 'Réactiver') : null,
-            u.status === 'active' ? h('button', { class: 'bad small', onclick: () => setStatus(u, 'suspended') }, 'Suspendre') : null,
-            u.status !== 'banned' ? h('button', { class: 'bad small', onclick: () => setStatus(u, 'banned') }, 'Bannir') : null,
-            isOwner ? roleSelect(u) : null))))))));
-    } catch (e) { list.replaceChildren(h('div', { class: 'err', style: 'padding:14px' }, 'Erreur : ' + (e.message || e))); }
+      if (sanction) await rpc('admin_delete_and_sanction', { pid: p.id, new_status: sanction, why: why || 'contenu nuisible' });
+      else await rpc('staff_delete_post', { pid: p.id, why: why || 'contenu nuisible' });
+      toast('Publication supprimée' + (sanction ? ' et auteur sanctionné.' : '.')); closeModal(); if (onChange) onChange(p);
+    } catch (e) { toast('Erreur : ' + (e.message || e), true); }
   }
-  async function setStatus(u, status) {
-    if (!confirm('Passer @' + u.username + ' en « ' + (STATUS_FR[status] || status) + ' » ?')) return;
-    const why = prompt('Motif (facultatif) :') || '';
-    try { await rpc('staff_set_status', { uid: u.id, new_status: status, why }); load(); } catch (e) { alert('Erreur : ' + (e.message || e)); }
+  openModal(
+    h('div', { class: 'row sp' }, h('h2', { style: 'margin:0' }, '@' + p.author_username), h('button', { class: 'ghost small', onclick: closeModal }, '✕ Fermer')),
+    h('div', { class: 'row muted', style: 'margin:6px 0 12px' }, tag(p.author_status), h('span', { class: 'tag' }, ROLE_FR[p.author_role] || p.author_role), h('span', {}, fmt(p.created_at)), h('span', {}, '♥ ' + p.likes + ' · 💬 ' + p.comments)),
+    media, p.body ? h('div', { class: 'quote' }, p.body) : null,
+    h('div', { class: 'row', style: 'margin-top:14px' },
+      h('button', { class: 'bad', onclick: () => remove(null) }, 'Supprimer'),
+      h('button', { class: 'bad', disabled: staffTarget ? 'disabled' : false, onclick: () => remove('suspended') }, 'Supprimer + suspendre'),
+      h('button', { class: 'bad', disabled: staffTarget ? 'disabled' : false, onclick: () => remove('banned') }, 'Supprimer + bannir'),
+      h('button', { class: 'ghost', onclick: () => { S.content = { kind: 'all', q: '', user: { id: p.author_id, name: p.author_username } }; closeModal(); go('content'); } }, 'Ses publications')));
+}
+async function pageContent(el, preset) {
+  if (preset) S.content.kind = preset;
+  else if (!S.content.kind) S.content.kind = 'all';
+  const C = S.content;
+  const grid = h('div', { class: 'cgrid' });
+  const more = h('button', { class: 'full', style: 'margin-top:14px' }, 'Charger plus');
+  const status = h('div', { class: 'muted', style: 'padding:10px 2px' });
+  let offset = 0;
+  const kinds = [['all', 'Tout'], ['video', 'Vidéos'], ['image', 'Photos'], ['text', 'Texte'], ['file', 'Fichiers']];
+  const tabs = h('div', { class: 'tabs' }, kinds.map(([k, l]) => h('button', { class: k === C.kind ? 'active' : '', onclick: () => { C.kind = k; S.page = k === 'video' ? 'videos' : 'content'; shell(); } }, l)));
+  const q = h('input', { class: 'search', placeholder: 'Chercher dans le texte ou un pseudo…', value: C.q });
+  let deb = null;
+  q.addEventListener('input', () => { clearTimeout(deb); deb = setTimeout(() => { C.q = q.value.trim(); load(true); }, 400); });
+  const chip = C.user ? h('div', { class: 'row', style: 'margin-bottom:10px' }, h('span', { class: 'tag' }, 'Utilisateur : @' + C.user.name), h('button', { class: 'ghost small', onclick: () => { C.user = null; load(true); renderChip(); } }, '✕ Retirer le filtre')) : null;
+  function renderChip() { if (chip) chip.remove(); }
+  async function load(reset) {
+    if (reset) { offset = 0; grid.replaceChildren(); }
+    status.textContent = 'Chargement…'; more.disabled = true;
+    try {
+      const rows = await rpc('admin_content', { kind: C.kind, q: C.q, lim: 24, skip_n: offset, by_user: C.user ? C.user.id : null });
+      for (const p of rows) grid.append(postCard(p, () => load(true)));
+      offset += rows.length;
+      status.textContent = offset === 0 ? 'Aucune publication trouvée.' : offset + ' publication(s) affichée(s)';
+      more.style.display = rows.length < 24 ? 'none' : 'block'; more.disabled = false;
+    } catch (e) { status.textContent = 'Erreur : ' + (e.message || e); }
   }
-  function roleSelect(u) {
-    const s = h('select', { style: 'margin:0;padding:6px;width:auto' }, ['user', 'moderator', 'super_admin', 'owner'].map(r => h('option', { value: r }, r)));
-    s.value = u.role;
-    s.addEventListener('change', async () => {
-      if (!confirm('Changer le rôle de @' + u.username + ' en « ' + s.value + ' » ?')) { s.value = u.role; return; }
-      try { await rpc('owner_set_role', { uid: u.id, new_role: s.value }); load(); } catch (e) { alert('Erreur : ' + (e.message || e)); s.value = u.role; }
-    });
-    return s;
-  }
-  q.addEventListener('keydown', e => { if (e.key === 'Enter') load(); });
-  el.replaceChildren(h('h2', { style: 'margin:8px 0' }, 'Utilisateurs'), q, h('div', { style: 'height:12px' }), list);
-  load();
+  more.addEventListener('click', () => load(false));
+  el.replaceChildren(h('div', { class: 'card' }, tabs, q, chip, status, grid, more));
+  load(true);
 }
 
-async function renderAudit(el) {
+// ---------- statuts (admins + owner) ----------
+const ST_BG = [['#3d8bff', '#8b3dff'], ['#8b3dff', '#ff3dcb'], ['#ff3dcb', '#ff8a3d'], ['#22d3ee', '#3d8bff'], ['#0f9b8e', '#2fbf71'], ['#ff512f', '#dd2476'], ['#141e30', '#243b55'], ['#ffb75e', '#ed8f03']];
+async function pageStatuses(el) {
   loading(el);
   try {
-    const rows = await rpc('admin_audit', { lim: 100 });
-    el.replaceChildren(h('h2', { style: 'margin:8px 0 12px' }, 'Journal d\'audit'),
-      h('p', { class: 'muted' }, 'Journal en ajout seul : aucune ligne ne peut être modifiée ni supprimée.'),
-      h('div', { class: 'tablewrap' }, h('table', {},
-        h('thead', {}, h('tr', {}, ['Date', 'Acteur', 'Action', 'Cible', 'Détails'].map(t => h('th', {}, t)))),
-        h('tbody', {}, rows.map(a => h('tr', {}, h('td', {}, fmt(a.at)), h('td', {}, a.actor_username ? '@' + a.actor_username : '—'),
-          h('td', {}, a.action), h('td', {}, (a.target_type || '') + ' ' + (a.target_id || '').slice(0, 8)),
-          h('td', {}, h('code', {}, JSON.stringify(a.details || {})))))))));
+    const rows = await rpc('admin_statuses', { lim: 80 });
+    const card = (s) => {
+      const t = h('div', { class: 'thumb' });
+      if (s.kind === 'text') { const g = ST_BG[(parseInt(s.bg, 10) || 0) % ST_BG.length]; t.append(h('div', { class: 'stbg', style: `background:linear-gradient(135deg,${g[0]},${g[1]})` }, s.body)); }
+      else { const i = safeUrl(s.kind === 'image' ? s.media_url : s.thumb_url); if (i) t.append(h('img', { src: i, loading: 'lazy', alt: '' })); if (s.kind === 'video') t.append(h('div', { class: 'play' }, '▶')); }
+      t.append(h('div', { class: 'badge' }, s.kind === 'text' ? 'TEXTE' : (s.kind === 'image' ? 'PHOTO' : 'VIDÉO')));
+      return h('div', { class: 'pc', onclick: () => viewStatus(s) }, t, h('div', { class: 'meta' }, h('div', { class: 'who' }, '@' + s.author_username), h('div', { class: 'sm' }, 'expire dans ' + Math.max(0, Math.round((new Date(s.expires_at) - Date.now()) / 3600000)) + ' h')));
+    };
+    function viewStatus(s) {
+      const url = safeUrl(s.media_url);
+      let media = null;
+      if (s.kind === 'video' && url) media = h('video', { src: url, controls: 'controls', playsinline: 'playsinline', preload: 'metadata' });
+      else if (s.kind === 'image' && url) media = h('img', { class: 'big', src: url, alt: '' });
+      async function del(sanction) {
+        const why = await ask(sanction ? 'Supprimer le statut et ' + (sanction === 'banned' ? 'bannir' : 'suspendre') + ' @' + s.author_username + ' ?' : 'Supprimer ce statut ?', '', { input: true, danger: true, ok: 'Confirmer', placeholder: 'Motif' });
+        if (why === null) return;
+        try {
+          await rpc('admin_delete_status', { sid: s.id, why: why || 'contenu nuisible' });
+          if (sanction) await rpc('staff_set_status', { uid: s.author_id, new_status: sanction, why: why || 'contenu nuisible' });
+          toast('Statut supprimé.'); closeModal(); pageStatuses(el);
+        } catch (e) { toast('Erreur : ' + (e.message || e), true); }
+      }
+      openModal(h('div', { class: 'row sp' }, h('h2', { style: 'margin:0' }, '@' + s.author_username), h('button', { class: 'ghost small', onclick: closeModal }, '✕ Fermer')),
+        h('div', { class: 'muted', style: 'margin:6px 0 12px' }, fmt(s.created_at) + ' · durée ' + s.hours + ' h'), media, s.body ? h('div', { class: 'quote' }, s.body) : null,
+        h('div', { class: 'row', style: 'margin-top:14px' }, h('button', { class: 'bad', onclick: () => del(null) }, 'Supprimer'), h('button', { class: 'bad', onclick: () => del('suspended') }, 'Supprimer + suspendre'), h('button', { class: 'bad', onclick: () => del('banned') }, 'Supprimer + bannir')));
+    }
+    el.replaceChildren(h('div', { class: 'card' }, h('div', { class: 'muted', style: 'margin-bottom:12px' }, rows.length + ' statut(s) en cours'), h('div', { class: 'cgrid' }, rows.map(card))));
+  } catch (e) { failure(el, e); }
+}
+
+// ---------- annonces (owner) ----------
+function pageAnnounce(el) {
+  const title = h('input', { class: 'search', placeholder: 'Titre (ex. Nouvelle version disponible)', maxlength: '80' });
+  const body = h('textarea', { placeholder: 'Message envoyé en notification à tous les utilisateurs…', maxlength: '300' });
+  const out = h('div', { class: 'muted', style: 'margin-top:10px' });
+  const btn = h('button', { class: 'primary', style: 'margin-top:12px', onclick: async () => {
+    const ok = await ask('Envoyer cette annonce à TOUS les utilisateurs ?', title.value + ' — ' + body.value, { ok: 'Envoyer' });
+    if (ok === null) return;
+    btn.disabled = true;
+    try { out.textContent = await rpc('owner_broadcast', { title: title.value, body: body.value }); } catch (e) { out.textContent = 'Erreur : ' + (e.message || e); }
+    btn.disabled = false;
+  } }, 'Envoyer à tous');
+  el.replaceChildren(h('div', { class: 'card', style: 'max-width:640px' }, h('h2', {}, '✉ Annonce à tous'),
+    h('p', { class: 'muted' }, 'Envoie une notification à tous ceux qui ont activé les notifications (nécessite OneSignal configuré). Chaque annonce est enregistrée dans le journal.'), title, body, btn, out));
+}
+
+// ---------- sécurité, paramètres, journal ----------
+async function pageSecurity(el) {
+  loading(el);
+  let factors = [];
+  try { const { data } = await sb.auth.mfa.listFactors(); factors = (data && data.totp) || []; } catch (_) {}
+  el.replaceChildren(h('div', { class: 'grid', style: 'max-width:760px' },
+    h('div', { class: 'card' }, h('h2', {}, '🔐 Ton compte'), h('div', { class: 'rowline' }, h('span', {}, 'Pseudo'), h('b', {}, '@' + S.username)), h('div', { class: 'rowline' }, h('span', {}, 'Rôle'), h('b', {}, ROLE_FR[S.role] || S.role)),
+      h('div', { class: 'rowline' }, h('span', {}, 'Double authentification'), h('b', { class: factors.some(f => f.status === 'verified') ? 'ok' : '' }, factors.some(f => f.status === 'verified') ? 'Active' : 'À activer')),
+      h('button', { class: 'bad', style: 'margin-top:12px', onclick: async () => { await sb.auth.signOut({ scope: 'global' }); location.reload(); } }, 'Me déconnecter de tous mes appareils')),
+    h('div', { class: 'card' }, h('h2', {}, 'Bonnes pratiques'), ...['Ne partage jamais ton code à 6 chiffres.', 'N\'ouvre cette page que depuis ton adresse officielle.', 'Un admin ne peut pas lire les discussions privées, seulement les messages signalés.', 'Toute suppression et toute sanction sont enregistrées dans le journal.'].map(t => h('div', { class: 'rowline' }, t)))));
+}
+function pageSettings(el) {
+  const idle = h('select', {}, ['5', '15', '30', '60'].map(v => h('option', { value: v }, v + ' minutes')));
+  idle.value = localStorage.getItem('oc_idle') || '15';
+  idle.addEventListener('change', () => { localStorage.setItem('oc_idle', idle.value); resetIdle(); toast('Enregistré.'); });
+  const auto = h('input', { type: 'checkbox' });
+  auto.checked = localStorage.getItem('oc_auto') !== '0';
+  auto.addEventListener('change', () => { localStorage.setItem('oc_auto', auto.checked ? '1' : '0'); toast('Enregistré.'); });
+  el.replaceChildren(h('div', { class: 'card', style: 'max-width:560px' }, h('h2', {}, '⚙ Paramètres de la console'),
+    h('div', { class: 'rowline' }, h('span', {}, 'Déconnexion automatique après'), idle),
+    h('div', { class: 'rowline' }, h('span', {}, 'Actualiser le tableau de bord toutes les minutes'), auto)));
+}
+async function pageJournal(el) {
+  loading(el);
+  try {
+    const rows = await rpc('admin_audit', { lim: 150 });
+    const q = h('input', { class: 'search', placeholder: 'Filtrer le journal…' });
+    const body = h('tbody', {});
+    function draw() { const t = q.value.toLowerCase(); body.replaceChildren(...rows.filter(a => !t || (a.action + ' ' + (a.actor_username || '') + ' ' + JSON.stringify(a.details || {})).toLowerCase().includes(t))
+      .map(a => h('tr', {}, h('td', {}, fmt(a.at)), h('td', {}, '@' + (a.actor_username || '?')), h('td', {}, a.action), h('td', {}, (a.target_type || '') + ' ' + String(a.target_id || '').slice(0, 8)), h('td', { style: 'white-space:normal;max-width:360px' }, JSON.stringify(a.details || {}).slice(0, 220))))); }
+    q.addEventListener('input', draw);
+    el.replaceChildren(h('div', { class: 'card' }, q, h('div', { class: 'tablewrap' }, h('table', {}, h('thead', {}, h('tr', {}, ['Date', 'Qui', 'Action', 'Cible', 'Détails'].map(t => h('th', {}, t)))), body))));
+    draw();
   } catch (e) { failure(el, e); }
 }
 
 // ---------- démarrage ----------
-(async function boot() {
+(async function start() {
   const { data } = await sb.auth.getSession();
   if (data && data.session) afterLogin(); else loginView();
 })();
