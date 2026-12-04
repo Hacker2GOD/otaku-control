@@ -221,22 +221,25 @@ async function afterLogin() {
     if (aal && aal.currentLevel === 'aal2') return enterApp();
     const { data: fs, error } = await sb.auth.mfa.listFactors();
     if (error) throw error;
-    const verified = (fs.totp || []).find(f => f.status === 'verified');
-    if (verified) { S.factorId = verified.id; return mfaVerifyView(); }
+    const verified = (fs.totp || []).filter(f => f.status === 'verified');
+    if (verified.length) { S.factorIds = verified.map(f => f.id); return mfaVerifyView(); }
     for (const f of (fs.all || []).filter(f => f.status === 'unverified')) await sb.auth.mfa.unenroll({ factorId: f.id });
     const { data, error: e2 } = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'OTAKU CONTROL ' + Date.now() });
     if (e2) throw e2;
-    S.factorId = data.id;
+    S.factorIds = [data.id];
     mfaEnrollView(data.totp.qr_code, data.totp.secret);
   } catch (e) { loginView('Erreur : ' + (e.message || e)); }
 }
 async function verifyCode(code, errBox) {
   errBox.textContent = '';
-  const { data: ch, error: e1 } = await sb.auth.mfa.challenge({ factorId: S.factorId });
-  if (e1) { errBox.textContent = e1.message; return; }
-  const { error: e2 } = await sb.auth.mfa.verify({ factorId: S.factorId, challengeId: ch.id, code: code.replace(/\s/g, '') });
-  if (e2) { errBox.textContent = 'Code incorrect ou expiré.'; return; }
-  enterApp();
+  const clean = code.replace(/\s/g, '');
+  for (const id of (S.factorIds || [])) {
+    const { data: ch, error: e1 } = await sb.auth.mfa.challenge({ factorId: id });
+    if (e1) continue;
+    const { error: e2 } = await sb.auth.mfa.verify({ factorId: id, challengeId: ch.id, code: clean });
+    if (!e2) return enterApp();
+  }
+  errBox.textContent = 'Code incorrect ou expiré.';
 }
 function codeBox(onSubmit) {
   const code = h('input', { inputmode: 'numeric', maxlength: '8', placeholder: 'Code à 6 chiffres', autocomplete: 'one-time-code' });
@@ -252,9 +255,12 @@ function mfaVerifyView() {
 }
 function mfaEnrollView(qr, secret) {
   mount(h('div', { class: 'center' }, h('div', { class: 'box' }, logo(), h('h2', {}, 'Active la double authentification'),
-    h('div', { class: 'muted' }, 'Scanne ce code avec une application d\'authentification (Google Authenticator, Aegis, Authy…), puis entre le code à 6 chiffres.'),
+    h('div', { class: 'muted' }, 'Scanne ce code avec une application d\'authentification (Google Authenticator avec la synchronisation activée, Authy ou Aegis), puis entre le code à 6 chiffres.'),
     h('img', { class: 'qr', src: qr, alt: 'QR code' }),
-    h('div', { class: 'muted' }, 'Ou saisis la clé à la main : ', h('code', {}, secret)), ...codeBox(verifyCode))));
+    h('div', { class: 'quote', style: 'font-size:13px' }, h('b', {}, 'Clé de secours : '), h('code', { style: 'word-break:break-all' }, secret),
+      h('div', { class: 'muted', style: 'margin-top:6px' }, 'Note cette clé dans un endroit sûr (cahier, gestionnaire de mots de passe). Elle permet de retrouver tes codes si tu perds ton téléphone.'),
+      h('button', { class: 'small', type: 'button', style: 'margin-top:6px', onclick: () => { try { navigator.clipboard.writeText(secret); toast('Clé copiée.'); } catch (_) {} } }, 'Copier la clé')),
+    ...codeBox(verifyCode))));
 }
 
 // ---------- application ----------
@@ -598,12 +604,44 @@ function pageAnnounce(el) {
 async function pageSecurity(el) {
   loading(el);
   let factors = [];
-  try { const { data } = await sb.auth.mfa.listFactors(); factors = (data && data.totp) || []; } catch (_) {}
+  try { const { data } = await sb.auth.mfa.listFactors(); factors = ((data && data.totp) || []).filter(f => f.status === 'verified'); } catch (_) {}
+  async function addBackup() {
+    try {
+      const { data, error } = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Secours ' + new Date().toLocaleDateString('fr-FR') + ' ' + Date.now() % 1000 });
+      if (error) throw error;
+      const code = h('input', { inputmode: 'numeric', maxlength: '8', placeholder: 'Code à 6 chiffres', style: 'width:100%;margin-top:8px' });
+      const err = h('div', { class: 'err' });
+      openModal(h('h2', { style: 'margin-top:0' }, 'Ajouter un appareil de secours'),
+        h('div', { class: 'muted' }, 'Scanne ce code avec une AUTRE application ou un autre téléphone, puis valide avec le code affiché.'),
+        h('img', { class: 'qr', src: data.totp.qr_code, alt: 'QR code' }),
+        h('div', { class: 'quote', style: 'font-size:13px' }, h('b', {}, 'Clé : '), h('code', { style: 'word-break:break-all' }, data.totp.secret)),
+        code, err,
+        h('div', { class: 'row', style: 'margin-top:12px;justify-content:flex-end' },
+          h('button', { class: 'ghost', onclick: async () => { await sb.auth.mfa.unenroll({ factorId: data.id }); closeModal(); } }, 'Annuler'),
+          h('button', { class: 'primary', onclick: async () => {
+            err.textContent = '';
+            const { data: ch, error: e1 } = await sb.auth.mfa.challenge({ factorId: data.id });
+            if (e1) { err.textContent = e1.message; return; }
+            const { error: e2 } = await sb.auth.mfa.verify({ factorId: data.id, challengeId: ch.id, code: code.value.replace(/\s/g, '') });
+            if (e2) { err.textContent = 'Code incorrect ou expiré.'; return; }
+            closeModal(); toast('Appareil de secours ajouté.'); pageSecurity(el);
+          } }, 'Valider')));
+    } catch (e) { toast('Erreur : ' + (e.message || e), true); }
+  }
+  async function removeFactor(f) {
+    if (factors.length <= 1) { toast('Garde au moins un appareil, sinon tu ne pourras plus te connecter.', true); return; }
+    const ok = await ask('Retirer cet appareil ?', f.friendly_name || 'Appareil', { danger: true, ok: 'Retirer' });
+    if (ok === null) return;
+    try { const { error } = await sb.auth.mfa.unenroll({ factorId: f.id }); if (error) throw error; toast('Appareil retiré.'); pageSecurity(el); } catch (e) { toast('Erreur : ' + (e.message || e), true); }
+  }
   el.replaceChildren(h('div', { class: 'grid', style: 'max-width:760px' },
     h('div', { class: 'card' }, h('h2', {}, '🔐 Ton compte'), h('div', { class: 'rowline' }, h('span', {}, 'Pseudo'), h('b', {}, '@' + S.username)), h('div', { class: 'rowline' }, h('span', {}, 'Rôle'), h('b', {}, ROLE_FR[S.role] || S.role)),
-      h('div', { class: 'rowline' }, h('span', {}, 'Double authentification'), h('b', { class: factors.some(f => f.status === 'verified') ? 'ok' : '' }, factors.some(f => f.status === 'verified') ? 'Active' : 'À activer')),
       h('button', { class: 'bad', style: 'margin-top:12px', onclick: async () => { await sb.auth.signOut({ scope: 'global' }); location.reload(); } }, 'Me déconnecter de tous mes appareils')),
-    h('div', { class: 'card' }, h('h2', {}, 'Bonnes pratiques'), ...['Ne partage jamais ton code à 6 chiffres.', 'N\'ouvre cette page que depuis ton adresse officielle.', 'Un admin ne peut pas lire les discussions privées, seulement les messages signalés.', 'Toute suppression et toute sanction sont enregistrées dans le journal.'].map(t => h('div', { class: 'rowline' }, t)))));
+    h('div', { class: 'card' }, h('h2', {}, '📱 Double authentification'),
+      h('div', { class: 'muted', style: 'margin-bottom:8px' }, 'Ajoute un 2e appareil de secours : si tu perds ton téléphone ou désinstalles l\'application, l\'autre appareil te permet de te connecter.'),
+      ...factors.map(f => h('div', { class: 'rowline' }, h('span', {}, (f.friendly_name || 'Appareil') + ' · ' + fmt(f.created_at)), h('button', { class: 'bad small', onclick: () => removeFactor(f) }, 'Retirer'))),
+      h('button', { class: 'primary', style: 'margin-top:12px', onclick: addBackup }, '+ Ajouter un appareil de secours')),
+    h('div', { class: 'card' }, h('h2', {}, 'Bonnes pratiques'), ...['Ne partage jamais ton code à 6 chiffres.', 'Note la clé de secours (texte) affichée à l\'activation.', 'Si tout est perdu : le propriétaire du projet Supabase peut réinitialiser la double authentification (SQL).', 'Toute suppression et toute sanction sont enregistrées dans le journal.'].map(t => h('div', { class: 'rowline' }, t)))));
 }
 function pageSettings(el) {
   const idle = h('select', {}, ['5', '15', '30', '60'].map(v => h('option', { value: v }, v + ' minutes')));
