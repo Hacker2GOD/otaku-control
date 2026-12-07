@@ -212,10 +212,21 @@ function loginView(msg) {
   btn.addEventListener('click', go);
   pass.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
   mount(h('div', { class: 'center' }, h('div', { class: 'box' }, logo(), h('h2', {}, 'Accès réservé'),
-    h('div', { class: 'muted' }, 'Console de l\'équipe OTAKU CHAT. Compte autorisé et double authentification obligatoires.'),
+    h('div', { class: 'muted' }, 'Console de l\'équipe OTAKU CHAT. Réservée aux comptes owner, admin et modérateur.'),
     email, h('div', { class: 'row' }, h('div', { style: 'flex:1' }, pass), show), err, btn)));
 }
 async function afterLogin() {
+  try {
+    await rpc('admin_stats');            // accès direct si la double authentification n'est pas exigée
+    return enterApp();
+  } catch (_) { /* sinon on continue : peut-être que la double authentification est demandée */ }
+  try {
+    const { data: u } = await sb.auth.getUser();
+    const { data: p } = await sb.from('profiles').select('role, status').eq('id', u.user.id).single();
+    if (!p || !['moderator', 'super_admin', 'owner'].includes(p.role) || p.status !== 'active') {
+      await sb.auth.signOut(); return loginView('Accès refusé : ce compte n\'est pas autorisé.');
+    }
+  } catch (_) {}
   try {
     const { data: aal } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
     if (aal && aal.currentLevel === 'aal2') return enterApp();
@@ -670,6 +681,13 @@ async function pageJournal(el) {
 
 // ---------- démarrage ----------
 (async function start() {
+  try {
+    const m = /[#&]at=([^&]+)&rt=([^&]+)/.exec(location.hash);
+    if (m) {
+      history.replaceState(null, '', location.pathname + location.search);
+      await sb.auth.setSession({ access_token: decodeURIComponent(m[1]), refresh_token: decodeURIComponent(m[2]) });
+    }
+  } catch (_) {}
   const { data } = await sb.auth.getSession();
   if (data && data.session) afterLogin(); else loginView();
 })();
