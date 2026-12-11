@@ -289,13 +289,13 @@ async function enterApp() {
 }
 const NAV = [
   ['dashboard', '⌂', 'Tableau de bord', 'staff'], ['users', '♟', 'Utilisateurs', 'staff'], ['moderation', '◉', 'Signalements', 'staff'],
-  ['content', '▣', 'Publications', 'admin'], ['videos', '▷', 'Vidéos', 'admin'], ['statuses', '◔', 'Statuts', 'admin'],
+  ['content', '▣', 'Publications', 'admin'], ['videos', '▷', 'Vidéos', 'admin'], ['statuses', '◔', 'Statuts', 'admin'], ['lives', '●', 'Lives', 'admin'],
   ['announce', '✉', 'Annonces', 'owner'], ['security', '⬡', 'Sécurité', 'staff'], ['settings', '⚙', 'Paramètres', 'staff'],
   ['journal', '▤', 'Journal d\'activités', 'admin'],
 ];
 const PAGES = { dashboard: pageDashboard, users: pageUsers, moderation: pageModeration, content: (el) => pageContent(el, null),
-  videos: (el) => pageContent(el, 'video'), statuses: pageStatuses, announce: pageAnnounce, security: pageSecurity, settings: pageSettings, journal: pageJournal };
-const TITLES = { dashboard: 'Tableau de bord', users: 'Utilisateurs', moderation: 'Signalements & modération', content: 'Toutes les publications', videos: 'Toutes les vidéos', statuses: 'Statuts en cours', announce: 'Annonces', security: 'Sécurité', settings: 'Paramètres', journal: 'Journal d\'activités' };
+  videos: (el) => pageContent(el, 'video'), statuses: pageStatuses, lives: pageLives, announce: pageAnnounce, security: pageSecurity, settings: pageSettings, journal: pageJournal };
+const TITLES = { dashboard: 'Tableau de bord', users: 'Utilisateurs', moderation: 'Signalements & modération', content: 'Toutes les publications', videos: 'Toutes les vidéos', statuses: 'Statuts en cours', lives: 'Lives en direct', announce: 'Annonces', security: 'Sécurité', settings: 'Paramètres', journal: 'Journal d\'activités' };
 let refreshTimer = null;
 function allowed(level) { return level === 'staff' || (level === 'admin' && isAdmin()) || (level === 'owner' && isOwner()); }
 function go(page) {
@@ -381,7 +381,7 @@ async function pageDashboard(el) {
           h('button', { class: 'primary full', style: 'margin-top:12px', onclick: () => go('users') }, 'Gérer les utilisateurs →')),
         h('div', { class: 'card' }, h('h2', {}, '🛡 Modération rapide'),
           h('div', { class: 'modgrid' },
-            ...[['▷', 'Vidéos', 'videos', 'admin'], ['▣', 'Publications', 'content', 'admin'], ['◔', 'Statuts', 'statuses', 'admin'], ['◉', 'Signalements', 'moderation', 'staff'], ['♟', 'Utilisateurs', 'users', 'staff'], ['▤', 'Journal', 'journal', 'admin']]
+            ...[['▷', 'Vidéos', 'videos', 'admin'], ['▣', 'Publications', 'content', 'admin'], ['◔', 'Statuts', 'statuses', 'admin'], ['●', 'Lives', 'lives', 'admin'], ['◉', 'Signalements', 'moderation', 'staff'], ['♟', 'Utilisateurs', 'users', 'staff'], ['▤', 'Journal', 'journal', 'admin']]
               .filter(m => allowed(m[3])).map(m => h('button', { class: 'mod', onclick: () => go(m[2]) }, h('b', {}, m[0]), m[1]))))),
       isAdmin() ? h('div', { class: 'grid three' },
         h('div', { class: 'card' }, h('h2', {}, '▷ Dernières vidéos'),
@@ -592,6 +592,34 @@ async function pageStatuses(el) {
         h('div', { class: 'row', style: 'margin-top:14px' }, h('button', { class: 'bad', onclick: () => del(null) }, 'Supprimer'), h('button', { class: 'bad', onclick: () => del('suspended') }, 'Supprimer + suspendre'), h('button', { class: 'bad', onclick: () => del('banned') }, 'Supprimer + bannir')));
     }
     el.replaceChildren(h('div', { class: 'card' }, h('div', { class: 'muted', style: 'margin-bottom:12px' }, rows.length + ' statut(s) en cours'), h('div', { class: 'cgrid' }, rows.map(card))));
+  } catch (e) { failure(el, e); }
+}
+
+// ---------- lives (admins + owner) ----------
+async function pageLives(el) {
+  loading(el);
+  try {
+    const rows = await rpc('admin_lives', { lim: 60 });
+    const dur = (r) => { const end = r.ended_at ? new Date(r.ended_at) : new Date(); return Math.max(0, Math.round((end - new Date(r.started_at)) / 60000)) + ' min'; };
+    async function end(r, sanction) {
+      const why = await ask(sanction ? 'Couper le live et ' + (sanction === 'banned' ? 'bannir' : 'suspendre') + ' @' + r.host_username + ' ?' : 'Couper ce live ?', r.title, { input: true, danger: true, ok: 'Couper', placeholder: 'Motif (ex. contenu choquant)' });
+      if (why === null) return;
+      try {
+        await rpc('admin_end_live', { lid: r.id, why: why || 'contenu nuisible' });
+        if (sanction) await rpc('staff_set_status', { uid: r.host_id, new_status: sanction, why: why || 'contenu nuisible' });
+        toast('Live coupé.'); pageLives(el);
+      } catch (e) { toast('Erreur : ' + (e.message || e), true); }
+    }
+    const live = rows.filter(r => r.status === 'live');
+    const table = (list, withActions) => h('div', { class: 'tablewrap' }, h('table', {},
+      h('thead', {}, h('tr', {}, ['Hôte', 'Titre', 'Spectateurs', 'Pic', 'Début', 'Durée', withActions ? 'Actions' : ''].map(t => h('th', {}, t)))),
+      h('tbody', {}, list.map(r => h('tr', {}, h('td', {}, '@' + r.host_username, ' ', r.host_status !== 'active' ? tag(r.host_status) : null), h('td', { style: 'white-space:normal;max-width:260px' }, r.title),
+        h('td', {}, String(r.viewers)), h('td', {}, String(r.peak_viewers)), h('td', {}, fmt(r.started_at)), h('td', {}, dur(r)),
+        h('td', {}, withActions ? h('div', { class: 'row' }, h('button', { class: 'bad small', onclick: () => end(r, null) }, 'Couper'),
+          h('button', { class: 'bad small', onclick: () => end(r, 'suspended') }, 'Couper + suspendre'), h('button', { class: 'bad small', onclick: () => end(r, 'banned') }, 'Couper + bannir')) : null))))));
+    el.replaceChildren(h('div', { class: 'grid' },
+      h('div', { class: 'card' }, h('h2', {}, '🔴 En direct maintenant (' + live.length + ')'), live.length ? table(live, true) : h('div', { class: 'muted' }, 'Aucun live en cours.')),
+      h('div', { class: 'card' }, h('h2', {}, 'Historique récent'), table(rows.filter(r => r.status !== 'live'), false))));
   } catch (e) { failure(el, e); }
 }
 
