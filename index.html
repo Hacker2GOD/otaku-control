@@ -636,7 +636,7 @@ function pageAnnounce(el) {
     btn.disabled = false;
   } }, 'Envoyer à tous');
   el.replaceChildren(h('div', { class: 'card', style: 'max-width:640px' }, h('h2', {}, '✉ Annonce à tous'),
-    h('p', { class: 'muted' }, 'Envoie une notification à tous ceux qui ont activé les notifications (nécessite OneSignal configuré). Chaque annonce est enregistrée dans le journal.'), title, body, btn, out));
+    h('p', { class: 'muted' }, 'Publie une annonce pour toute la communauté : les téléphones connectés la reçoivent en notification, les autres la voient à l\'ouverture de l\'appli. Aucun service externe n\'est nécessaire. Chaque annonce est enregistrée dans le journal.'), title, body, btn, out));
 }
 
 // ---------- sécurité, paramètres, journal ----------
